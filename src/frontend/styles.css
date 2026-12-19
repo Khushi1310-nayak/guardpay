@@ -55,7 +55,7 @@ h1 { font-size: 20px; margin: 0; letter-spacing: 0.2px; }
 .layout {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
   gap: 20px;
   padding: 22px 28px;
   max-width: 1380px;
@@ -138,7 +138,7 @@ h1 { font-size: 20px; margin: 0; letter-spacing: 0.2px; }
 
 .foot { text-align: center; color: var(--muted); font-size: 12px; padding: 14px 0 22px; }
 
-@media (max-width: 900px) {
+@media (max-width: 640px) {
   .layout { grid-template-columns: 1fr; }
   .chat-panel { min-height: 60vh; }
 }
