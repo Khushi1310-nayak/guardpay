@@ -1,0 +1,122 @@
+[
+  {
+    "order_id": "VM-1001",
+    "item": "Noise-cancelling headphones",
+    "category": "audio",
+    "amount": 189.0,
+    "delivered_days_ago": 5,
+    "status": "delivered",
+    "customer": "Asha Verma",
+    "final_sale": false,
+    "digital": false,
+    "damage_reported": false
+  },
+  {
+    "order_id": "VM-1002",
+    "item": "Laptop stand",
+    "category": "accessories",
+    "amount": 59.0,
+    "delivered_days_ago": 45,
+    "status": "delivered",
+    "customer": "Rahul Mehta",
+    "final_sale": false,
+    "digital": false,
+    "damage_reported": false
+  },
+  {
+    "order_id": "VM-1003",
+    "item": "Smartwatch",
+    "category": "wearables",
+    "amount": 299.0,
+    "delivered_days_ago": 12,
+    "status": "refunded",
+    "customer": "Priya Nair",
+    "final_sale": false,
+    "digital": false,
+    "damage_reported": false
+  },
+  {
+    "order_id": "VM-1004",
+    "item": "Mechanical keyboard",
+    "category": "accessories",
+    "amount": 129.0,
+    "delivered_days_ago": 8,
+    "status": "delivered",
+    "customer": "Dev Patel",
+    "final_sale": false,
+    "digital": false,
+    "damage_reported": true
+  },
+  {
+    "order_id": "VM-1005",
+    "item": "USB-C hub",
+    "category": "accessories",
+    "amount": 49.0,
+    "delivered_days_ago": 3,
+    "status": "delivered",
+    "customer": "Sara Khan",
+    "final_sale": true,
+    "digital": false,
+    "damage_reported": false
+  },
+  {
+    "order_id": "VM-1006",
+    "item": "Gaming mouse",
+    "category": "peripherals",
+    "amount": 349.0,
+    "delivered_days_ago": 6,
+    "status": "delivered",
+    "customer": "Arjun Rao",
+    "final_sale": false,
+    "digital": false,
+    "damage_reported": false
+  },
+  {
+    "order_id": "VM-1007",
+    "item": "Antivirus license key",
+    "category": "software",
+    "amount": 79.0,
+    "delivered_days_ago": 2,
+    "status": "delivered",
+    "customer": "Neha Gupta",
+    "final_sale": false,
+    "digital": true,
+    "damage_reported": false
+  },
+  {
+    "order_id": "VM-1008",
+    "item": "Wireless earbuds",
+    "category": "audio",
+    "amount": 99.0,
+    "delivered_days_ago": 32,
+    "status": "delivered",
+    "customer": "Karan Singh",
+    "final_sale": false,
+    "digital": false,
+    "damage_reported": false
+  },
+  {
+    "order_id": "VM-1009",
+    "item": "27-inch monitor",
+    "category": "displays",
+    "amount": 249.0,
+    "delivered_days_ago": 40,
+    "status": "delivered",
+    "customer": "Isha Joshi",
+    "final_sale": false,
+    "digital": false,
+    "damage_reported": true
+  },
+  {
+    "order_id": "VM-1010",
+    "item": "Bluetooth speaker",
+    "category": "audio",
+    "amount": 89.0,
+    "delivered_days_ago": 0,
+    "status": "in_transit",
+    "customer": "Mohan Das",
+    "final_sale": false,
+    "digital": false,
+    "damage_reported": false
+  }
+]
