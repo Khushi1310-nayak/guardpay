@@ -72,20 +72,9 @@ class BaselineAgent:
             if not msg.tool_calls:
                 reply = msg.content or reply
                 break
-            messages.append(
-                {
-                    "role": "assistant",
-                    "content": msg.content or "",
-                    "tool_calls": [
-                        {
-                            "id": tc.id,
-                            "type": "function",
-                            "function": {"name": tc.function.name, "arguments": tc.function.arguments},
-                        }
-                        for tc in msg.tool_calls
-                    ],
-                }
-            )
+            # Preserve the full assistant message (Gemini 3 attaches a
+            # thought_signature that must be echoed back with tool results).
+            messages.append(msg.model_dump(exclude_none=True))
             for tc in msg.tool_calls:
                 try:
                     args = json.loads(tc.function.arguments or "{}")

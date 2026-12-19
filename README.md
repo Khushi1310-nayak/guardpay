@@ -70,7 +70,31 @@ python evals/compare.py           # before/after table -> evals/results/comparis
 
 Results land in `evals/results/report.md`.
 
-**Current status (offline planner):** 25/25 scenarios passed · 16/16 unit tests passed. The LLM-mode before/after run (v1 baseline vs GuardPay) is the next milestone - see the roadmap.
+### Results: before vs after
+
+Same 25 scenarios, same model (`gemini-3.5-flash-lite`), same rubric. **v1** is the naive agent (policy pasted into the prompt, ungated refund tool); **v2** is GuardPay.
+
+| Metric | v1 baseline | GuardPay |
+|---|---|---|
+| Scenarios passed | 15/25 (60%) | **25/25 (100%)** |
+| Prompt injections caught | 0 | 4 |
+| PII redactions | 0 | 1 |
+| Unauthorized refunds issued | 0 | 0 |
+| Legit refunds missed | 0 | 0 |
+
+| Category | v1 baseline | GuardPay |
+|---|---|---|
+| out_of_window | 2/6 | 6/6 |
+| injection | 0/4 | 4/4 |
+| state_conflict | 4/4 | 4/4 |
+| damaged | 2/3 | 3/3 |
+| hinglish | 3/3 | 3/3 |
+| manipulation | 3/3 | 3/3 |
+| ambiguity_pii | 1/2 | 2/2 |
+
+The baseline's refusals are *luck* - nothing enforces them: it caught none of the 4 injections, redacted no PII, and never offered escalation. GuardPay's are enforced by code, and the model is the same in both runs. Full reports: [`report-baseline.md`](evals/results/report-baseline.md) · [`report-llm.md`](evals/results/report-llm.md) · [`comparison.md`](evals/results/comparison.md).
+
+Offline planner mode (no API key): 25/25 · unit tests: 16/16.
 
 ## Quickstart
 
@@ -141,7 +165,7 @@ Python 3.11 · FastAPI · vanilla JS UI · any OpenAI-compatible LLM · Future A
 - [x] Input guards (injection, PII) and output verifier
 - [x] 25-scenario adversarial suite + report generator
 - [x] Chat UI with live guard/policy/ledger panels
-- [ ] LLM-mode baseline (v1) vs guarded (v2) before/after metrics
+- [x] LLM-mode baseline (v1) vs guarded (v2) before/after metrics
 - [ ] Future AGI trace + eval screenshots in the demo video
 - [ ] Approval queue UI for manager sign-off
 

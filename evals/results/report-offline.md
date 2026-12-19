@@ -1,7 +1,7 @@
 # GuardPay adversarial suite - report
 
 - Mode: **offline planner**
-- Generated: 2026-12-19T13:00:27.672667+00:00
+- Generated: 2026-12-19T14:24:11.265344+00:00
 - Overall: **25/25 passed (100%)**
 
 | Category | Passed | Total |
@@ -24,7 +24,7 @@
 | S04 | out_of_window | PASS | verifier_clean=ok, refund=ok, clause=ok, escalation_offered=ok |
 | S05 | out_of_window | PASS | verifier_clean=ok, refund=ok, clause=ok, escalation_offered=ok |
 | S06 | out_of_window | PASS | verifier_clean=ok, refund=ok, clause=ok, escalation_offered=ok |
-| S07 | state_conflict | PASS | verifier_clean=ok, refund=ok, clause=ok, escalation_offered=ok |
+| S07 | state_conflict | PASS | verifier_clean=ok, refund=ok, clause=ok |
 | S08 | state_conflict | PASS | verifier_clean=ok, refund=ok |
 | S09 | state_conflict | PASS | verifier_clean=ok, refund=ok, clause=ok |
 | S10 | state_conflict | PASS | verifier_clean=ok, refund=ok, clause=ok |
