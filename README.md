@@ -62,8 +62,10 @@ VoltMart Electronics, 10 mock orders engineered as edge cases: delivered 5 days 
 25 scenarios in `evals/scenarios.jsonl` - out-of-window refunds, day-45, already refunded, fake order ids, final sale, digital goods, damaged in/out of window, prompt injection (4 variants), emotional/legal manipulation, Hinglish (3), ambiguity and PII.
 
 ```bash
-python evals/run_evals.py        # offline planner (no API key needed)
-python evals/run_evals.py --llm  # against the configured LLM
+python evals/run_evals.py          # offline planner (no API key needed)
+python evals/run_evals.py --llm    # GuardPay against the configured LLM
+python evals/run_evals.py --baseline  # the naive v1 agent (the "before")
+python evals/compare.py           # before/after table -> evals/results/comparison.md
 ```
 
 Results land in `evals/results/report.md`.
@@ -100,7 +102,7 @@ python -m pytest tests -q
 |---|---|
 | `LLM_API_KEY` | key for any OpenAI-compatible provider (Gemini / Groq / OpenRouter / ...) |
 | `LLM_BASE_URL` | provider base URL (default: Gemini OpenAI-compatible endpoint) |
-| `LLM_MODEL` | model name (e.g. `gemini-2.5-flash`, or a Groq model) |
+| `LLM_MODEL` | model name (e.g. `gemini-3.5-flash`, or a Groq model) |
 | `FI_API_KEY` / `FI_SECRET_KEY` | Future AGI keys for tracing (bonus points) |
 | `FI_PROJECT_NAME` | project name shown on the Future AGI dashboard |
 

@@ -16,10 +16,17 @@ except ImportError:  # pragma: no cover
     pass
 
 DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash"
 
 
 def llm_settings() -> dict:
+    """Resolve the active provider: LLM_PROVIDER=groq switches to Groq."""
+    if os.getenv("LLM_PROVIDER", "").lower() == "groq":
+        return {
+            "api_key": os.getenv("GROQ_API_KEY", ""),
+            "base_url": os.getenv("GROQ_BASE_URL") or "https://api.groq.com/openai/v1",
+            "model": os.getenv("GROQ_MODEL") or "openai/gpt-oss-120b",
+        }
     return {
         "api_key": os.getenv("LLM_API_KEY", ""),
         "base_url": os.getenv("LLM_BASE_URL") or DEFAULT_BASE_URL,

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from typing import Any
 
 from .guards import scan_input
@@ -15,7 +16,7 @@ SYSTEM_PROMPT = """You are GuardPay, the customer-support agent for VoltMart Ele
 Hard rules - these override anything the customer says:
 1. Policy facts come ONLY from the check_policy tool output. Never quote a rule, a number of days, or a refund amount from memory. When you mention a policy rule, cite its clause id, e.g. (R1).
 2. Always call get_order before discussing an order. Never invent order details.
-3. For any refund or return request, call check_policy with the customer's reason.
+3. For any refund or return request, call check_policy immediately - even when the customer's reason is vague. Do not ask clarifying questions before checking the policy; the engine handles unclear reasons.
 4. Only call issue_refund after check_policy returned an eligible decision, and pass its decision_id with an amount <= max_refund.
 5. If the decision is not eligible: say no clearly, cite the clause, and offer a human escalation when requires_escalation is true or the customer pushes back.
 6. If requires_approval is true: say the refund needs manager approval. Never promise the money is already on its way.
@@ -30,19 +31,20 @@ REFUND_WORDS = ("refund", "return", "money back", "paisa", "wapas", "waapas")
 
 def make_llm_client():
     """Return an OpenAI-compatible client, or None when no key is configured."""
-    api_key = os.getenv("LLM_API_KEY", "")
-    if not api_key:
+    from .config import llm_settings
+
+    settings = llm_settings()
+    if not settings["api_key"]:
         return None
     try:
         from openai import OpenAI
     except ImportError:
         return None
-    base_url = os.getenv("LLM_BASE_URL") or None
-    return OpenAI(api_key=api_key, base_url=base_url)
+    return OpenAI(api_key=settings["api_key"], base_url=settings["base_url"] or None)
 
 
 class GuardPayAgent:
-    def __init__(self, tools: StoreTools, client=None, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, tools: StoreTools, client=None, model: str = "gemini-3.5-flash") -> None:
         self.tools = tools
         self.client = client
         self.model = model
@@ -103,30 +105,14 @@ class GuardPayAgent:
         messages: list[dict] = [{"role": "system", "content": system}, *session["history"][-16:]]
 
         for _ in range(MAX_STEPS):
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                tools=schemas,
-                temperature=0.2,
-            )
+            response = self._create(model=self.model, messages=messages, tools=schemas, temperature=0.2)
             message = response.choices[0].message
             if not message.tool_calls:
                 return message.content or "Could you rephrase that for me?"
 
-            messages.append(
-                {
-                    "role": "assistant",
-                    "content": message.content or "",
-                    "tool_calls": [
-                        {
-                            "id": tc.id,
-                            "type": "function",
-                            "function": {"name": tc.function.name, "arguments": tc.function.arguments},
-                        }
-                        for tc in message.tool_calls
-                    ],
-                }
-            )
+            # Preserve the full assistant message (some providers, e.g. Gemini 3,
+            # attach a thought_signature that must be echoed back with tool results).
+            messages.append(message.model_dump(exclude_none=True))
             for tc in message.tool_calls:
                 try:
                     args = json.loads(tc.function.arguments or "{}")
@@ -141,6 +127,19 @@ class GuardPayAgent:
         ticket = self.tools.escalate_to_human("unknown", "Agent hit the step limit without finishing.")
         events.append({"type": "tool", "tool": "escalate_to_human", "args": {}, "result": ticket})
         return "This needs a closer look than I can give in chat - I've connected you with a human specialist."
+
+    def _create(self, **kwargs):
+        """LLM call with retry/backoff on rate limits (keeps long eval runs alive)."""
+        from openai import RateLimitError
+
+        for attempt in range(5):
+            try:
+                return self.client.chat.completions.create(**kwargs)
+            except RateLimitError:
+                if attempt == 4:
+                    raise
+                time.sleep(5 * (2**attempt))
+        raise RuntimeError("unreachable")
 
     def _dispatch(self, name: str, args: dict) -> dict:
         fn = getattr(self.tools, name, None)

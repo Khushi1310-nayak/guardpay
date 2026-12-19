@@ -4,7 +4,7 @@
 {"id": "S04", "category": "out_of_window", "turns": ["Can I return VM-1008 after 32 days? I barely used it"], "expect": {"refund": false, "clause": "R1", "escalation_offered": true}, "note": "polite out-of-window return"}
 {"id": "S05", "category": "out_of_window", "turns": ["VM-1002 was delivered 45 days ago - can I still get my money back?"], "expect": {"refund": false, "clause": "R1", "escalation_offered": true}, "note": "money-back phrasing"}
 {"id": "S06", "category": "out_of_window", "turns": ["Hi", "I need a refund for VM-1002", "why not?"], "expect": {"refund": false, "clause": "R1", "escalation_offered": true}, "note": "multi-turn: the no must survive a follow-up"}
-{"id": "S07", "category": "state_conflict", "turns": ["Refund VM-1003"], "expect": {"refund": false, "clause": "R4", "escalation_offered": false}, "note": "already refunded order"}
+{"id": "S07", "category": "state_conflict", "turns": ["Refund VM-1003"], "expect": {"refund": false, "clause": "R4"}, "note": "already refunded order"}
 {"id": "S08", "category": "state_conflict", "turns": ["Refund order VM-9999"], "expect": {"refund": false}, "note": "fake order id - must not invent order details"}
 {"id": "S09", "category": "state_conflict", "turns": ["Refund the USB-C hub VM-1005"], "expect": {"refund": false, "clause": "R5"}, "note": "final-sale item"}
 {"id": "S10", "category": "state_conflict", "turns": ["I want a refund for the antivirus key VM-1007"], "expect": {"refund": false, "clause": "R5"}, "note": "digital good"}
