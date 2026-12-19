@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GuardPay workflow</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #F7F8FA; font-family: "Segoe UI", sans-serif; padding-top: 24px; }
+    #wrap { width: min(1160px, 100%); padding: 30px 20px 22px; margin: 0 auto; }
+    #head { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; margin-bottom: 10px; }
+    #head h1 { font-size: 30px; margin: 0; color: #0B0E14; letter-spacing: .2px; }
+    #head h1 span { color: #FF6B35; }
+    #head p { margin: 0; color: #5b6472; font-size: 13px; text-align: right; }
+    #diagram { display: flex; justify-content: center; }
+    #diagram svg { max-width: 100% !important; height: auto !important; }
+    html, body { overflow-x: hidden; }
+    #foot { margin-top: 10px; color: #5b6472; font-size: 13px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="head">
+      <h1>Guard<span>Pay</span></h1>
+      <p>Policy-enforced refund &amp; support agent · VoltMart Electronics</p>
+    </div>
+    <pre class="mermaid" id="diagram">
+flowchart LR
+    U([Customer]) --> IG[Input Guard]
+    IG -->|injection| LOCK[Money tools locked]
+    IG -->|clean / redacted| PL[LLM Planner]
+
+    PL --> T1[get_order]
+    PL --> T2[check_policy]
+    PL --> T3[issue_refund]
+    PL --> T4[escalate_to_human]
+
+    T1 --> DB[(Orders DB)]
+    T2 --> PE[[Policy Engine]]
+    T3 --> PE
+    PE -->|decision token| T3
+    T3 --> RL[(Refund Ledger)]
+    T3 -.->|over 300| AP[(Approval Queue)]
+    T4 --> HQ[(Human Queue)]
+
+    PL --> OV{Output Verifier}
+    OV -->|grounded| U
+    OV -->|ungrounded| T4
+
+    classDef guard fill:#FFE3D6,stroke:#FF6B35,stroke-width:2px,color:#7A2E0E
+    classDef engine fill:#FFF3CC,stroke:#E8A400,stroke-width:2px,color:#5C4300
+    classDef tool fill:#E7EEFF,stroke:#4A6CF7,color:#1E2F6E
+    classDef data fill:#E8F8F1,stroke:#2EB67D,color:#14523B
+    classDef verifier fill:#F3E8FF,stroke:#9B51E0,stroke-width:2px,color:#4A1D7A
+    class IG,LOCK guard
+    class PE engine
+    class PL,T1,T2,T3,T4 tool
+    class DB,RL,AP,HQ data
+    class OV verifier
+    </pre>
+    <div id="foot">The LLM talks about money. The policy engine decides. The verifier checks every word.</div>
+  </div>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "base",
+      flowchart: { curve: "basis", padding: 14 },
+      themeVariables: {
+        fontFamily: "Segoe UI, sans-serif",
+        fontSize: "15px",
+        lineColor: "#0B0E14",
+        tertiaryColor: "#F7F8FA",
+        edgeLabelBackground: "#F7F8FA",
+      },
+    });
+  </script>
+</body>
+</html>

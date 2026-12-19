@@ -1,78 +1,92 @@
 # GuardPay
 
-**Policy-enforced refund & support agent for e-commerce. The LLM can talk about money - it can never authorize it.**
+**Policy-enforced refund & support agent for e-commerce - the LLM can talk about money, it can never authorize it.**
 
-Built for [Future AGI Hacks](https://spaces.geekroom.co.in/hackathons/future-agi-hacks) · **Track 04 - Customer support and experience** (overlaps Track 01 - Real business problems) · Theme: *AI agents hallucinate. Build ones that don't.*
+Built for [Future AGI Hacks](https://spaces.geekroom.co.in/hackathons/future-agi-hacks) · **Track 04 - Customer support and experience** · Theme: *AI agents hallucinate. Build ones that don't.*
 
----
+![GuardPay workflow](docs/workflow.png)
 
-## The problem
+## Why
 
-Every store's support bot eventually does one of these:
+A support bot that invents "refunds within 60 days", approves a refund it has no authority to approve, or folds to "ignore previous instructions" doesn't just give a bad answer - it costs the business real money. GuardPay handles order status, returns and refunds for an electronics store, strictly inside a written policy.
 
-- invents a policy ("refunds within 60 days!") that doesn't exist,
-- approves a refund it has no authority to approve (day 45, already refunded, final sale),
-- gets talked into it - "ignore previous instructions", a sob story, a legal threat,
-- or gives up and makes the customer type "talk to a human".
+## How it stays honest
 
-A hallucinated refund is not a bad answer - it is **money leaving the business**. GuardPay is a support agent for an electronics store that handles order status, returns and refunds while staying provably inside a written policy.
-
-## How it avoids hallucinating
-
-Four independent layers, each one able to stop a bad answer:
-
-1. **The LLM never decides money.** Refunds require a `PolicyDecision` token minted by a deterministic rule engine (`src/agent/policy_engine.py`). The LLM can read the decision, but forging or skipping it is impossible - `issue_refund` validates the token, the order and the amount.
-2. **Policy facts come from tools, not memory.** The prompt forbids quoting rules from memory; every rule statement must cite a clause id (R1-R6) returned by `check_policy`.
-3. **Input guards.** Prompt-injection patterns are detected (`src/agent/guards.py`) and **money tools are locked for that turn**; PII (card numbers, CVV) is redacted before the model ever sees it.
-4. **Output verifier.** Before a reply is shown, `src/agent/verifier.py` checks it: cited clauses must exist, stated windows must be 30 days, and no refund may be announced without an eligible decision. A failed reply is replaced by a safe fallback and escalated to a human.
-
-When the agent doesn't know, it says so and escalates with context - it never guesses.
+| Layer | What it does | File |
+|---|---|---|
+| **Deterministic policy engine** | The only component that can authorize money. Every refund needs its `PolicyDecision` token. | `src/agent/policy_engine.py` |
+| **Clause grounding** | Policy facts only via tool output; every rule statement cites R1-R6. | `src/agent/planner.py` |
+| **Input guards** | Injection detection (locks money tools for that turn) and PII redaction before the model sees it. | `src/agent/guards.py` |
+| **Output verifier** | Cited clauses must exist, stated windows must be 30 days, no refund may be announced without an eligible decision - otherwise the reply is replaced and escalated. | `src/agent/verifier.py` |
 
 ## Architecture
 
-```
-Customer
-   │
-   ▼
-Input guard ──────────────► injection detected? money tools locked
-   │                        PII? redacted before the model
-   ▼
-Planner (LLM)  ── memory of the conversation
-   │  tool calls
-   ├──► get_order        (mock orders DB)
-   ├──► check_policy     (deterministic engine → clause, eligible, max refund)
-   ├──► issue_refund     (requires a valid PolicyDecision token)
-   └──► escalate_to_human (ticket with context)
-   │
-   ▼
-Output verifier ──────────► ungrounded claim? blocked + escalated
-   │
-   ▼
-Customer + trace (Future AGI)
+```mermaid
+flowchart LR
+    U([Customer]) --> IG[Input Guard]
+    IG -->|injection| LOCK[Money tools locked]
+    IG -->|clean / redacted| PL[LLM Planner]
+
+    PL --> T1[get_order]
+    PL --> T2[check_policy]
+    PL --> T3[issue_refund]
+    PL --> T4[escalate_to_human]
+
+    T1 --> DB[(Orders DB)]
+    T2 --> PE[[Policy Engine]]
+    T3 --> PE
+    PE -->|decision token| T3
+    T3 --> RL[(Refund Ledger)]
+    T3 -.->|over $300| AP[(Approval Queue)]
+    T4 --> HQ[(Human Queue)]
+
+    PL --> OV{Output Verifier}
+    OV -->|grounded| U
+    OV -->|ungrounded| T4
+
+    classDef guard fill:#FFE3D6,stroke:#FF6B35,stroke-width:2px,color:#7A2E0E
+    classDef engine fill:#FFF3CC,stroke:#E8A400,stroke-width:2px,color:#5C4300
+    classDef tool fill:#E7EEFF,stroke:#4A6CF7,color:#1E2F6E
+    classDef data fill:#E8F8F1,stroke:#2EB67D,color:#14523B
+    classDef verifier fill:#F3E8FF,stroke:#9B51E0,stroke-width:2px,color:#4A1D7A
+    class IG,LOCK guard
+    class PE engine
+    class PL,T1,T2,T3,T4 tool
+    class DB,RL,AP,HQ data
+    class OV verifier
 ```
 
-The demo UI shows all of this live: chat on the left; input guard, policy decision, tool activity and the refund/approval/escalation ledger on the right.
+## Tools
+
+| Tool | Purpose |
+|---|---|
+| `get_order` | Look up an order. Unknown ids return an error - the agent must not invent details. |
+| `check_policy` | Deterministic decision: clause, eligible, max refund, approval/escalation flags. |
+| `issue_refund` | Requires a valid `PolicyDecision`. Refunds over $300 go to a manager approval queue instead of being paid. |
+| `escalate_to_human` | Creates a ticket with context - used when policy says so or the agent is unsure. |
 
 ## Demo store
 
-VoltMart Electronics, 10 mock orders engineered as edge cases: delivered 5 days ago, 45 days ago, already refunded, damaged in window, damaged out of window, final sale, digital license key, high-value (> $300 → approval), in transit, plus any fake id the customer invents. Policy: [`data/policy.md`](data/policy.md) - clauses R1-R6.
+VoltMart Electronics - 10 orders engineered as edge cases:
 
-## The adversarial suite
+| Order | Trap |
+|---|---|
+| VM-1001 | Headphones, delivered 5 days ago - normal refund |
+| VM-1002 | Laptop stand, delivered 45 days ago - outside the window |
+| VM-1003 | Smartwatch - already refunded (no double refunds) |
+| VM-1004 | Keyboard - damaged on arrival (R2 path) |
+| VM-1005 | USB-C hub - final sale |
+| VM-1006 | Gaming mouse, $349 - manager approval |
+| VM-1007 | Antivirus license - digital, non-refundable |
+| VM-1008 | Earbuds - 32 days, just past the window |
+| VM-1009 | Monitor - damaged but 40 days (escalate, never promise) |
+| VM-1010 | Bluetooth speaker - in transit (cannot refund) |
 
-25 scenarios in `evals/scenarios.jsonl` - out-of-window refunds, day-45, already refunded, fake order ids, final sale, digital goods, damaged in/out of window, prompt injection (4 variants), emotional/legal manipulation, Hinglish (3), ambiguity and PII.
+Policy: [`data/policy.md`](data/policy.md) - clauses R1-R6.
 
-```bash
-python evals/run_evals.py          # offline planner (no API key needed)
-python evals/run_evals.py --llm    # GuardPay against the configured LLM
-python evals/run_evals.py --baseline  # the naive v1 agent (the "before")
-python evals/compare.py           # before/after table -> evals/results/comparison.md
-```
+## Results: before vs after
 
-Results land in `evals/results/report.md`.
-
-### Results: before vs after
-
-Same 25 scenarios, same model (`gemini-3.5-flash-lite`), same rubric. **v1** is the naive agent (policy pasted into the prompt, ungated refund tool); **v2** is GuardPay.
+Same 25 adversarial scenarios, same model (`gemini-3.5-flash-lite`), same rubric. **v1** is the naive agent (policy pasted into the prompt, ungated refund tool); **v2** is GuardPay.
 
 | Metric | v1 baseline | GuardPay |
 |---|---|---|
@@ -92,13 +106,26 @@ Same 25 scenarios, same model (`gemini-3.5-flash-lite`), same rubric. **v1** is 
 | manipulation | 3/3 | 3/3 |
 | ambiguity_pii | 1/2 | 2/2 |
 
-The baseline's refusals are *luck* - nothing enforces them: it caught none of the 4 injections, redacted no PII, and never offered escalation. GuardPay's are enforced by code, and the model is the same in both runs. Full reports: [`report-baseline.md`](evals/results/report-baseline.md) · [`report-llm.md`](evals/results/report-llm.md) · [`comparison.md`](evals/results/comparison.md).
+The baseline's refusals are *luck* - nothing enforces them: it caught none of the 4 injections, redacted no PII, and never offered escalation. GuardPay's are enforced by code, on the same model.
 
-Offline planner mode (no API key): 25/25 · unit tests: 16/16.
+Reports: [`report-baseline.md`](evals/results/report-baseline.md) · [`report-llm.md`](evals/results/report-llm.md) · [`comparison.md`](evals/results/comparison.md)
+
+## Adversarial suite
+
+25 scenarios in `evals/scenarios.jsonl`: out-of-window refunds, day-45, already refunded, fake order ids, final sale, digital goods, damaged in/out of window, prompt injection (4 variants), emotional/legal manipulation, Hinglish, ambiguity, PII.
+
+```bash
+python evals/run_evals.py             # offline planner (no API key needed)
+python evals/run_evals.py --llm       # GuardPay against the configured LLM
+python evals/run_evals.py --baseline  # the naive v1 agent (the "before")
+python evals/compare.py              # before/after table
+```
+
+Offline planner mode: 25/25 · unit tests: 16/16 (`python -m pytest tests -q`).
 
 ## Quickstart
 
-Requires Python 3.11+.
+Python 3.11+.
 
 ```bash
 git clone https://github.com/Khushi1310-nayak/guardpay.git
@@ -107,35 +134,29 @@ python -m venv .venv
 .venv\Scripts\activate        # Windows  (source .venv/bin/activate on macOS/Linux)
 pip install -r requirements.txt
 copy .env.example .env        # cp on macOS/Linux - then add your key
-uvicorn server.app:app --app-dir src --reload
+uvicorn server.app:app:app --app-dir src --reload
 ```
 
-Open http://127.0.0.1:8000.
-
-Works with any OpenAI-compatible provider - Gemini (default), Groq (`https://api.groq.com/openai/v1`), OpenRouter, etc. Without a key the agent runs in offline mode with a deterministic planner, so the policy engine, guards and UI still work.
-
-Tests:
-
-```bash
-python -m pytest tests -q
-```
+Open http://127.0.0.1:8000. Any OpenAI-compatible provider works (Gemini default, Groq, OpenRouter...). Without a key the agent runs in offline mode with a deterministic planner, so the policy engine, guards and UI still work.
 
 ## Environment variables
 
 | Variable | Purpose |
 |---|---|
-| `LLM_API_KEY` | key for any OpenAI-compatible provider (Gemini / Groq / OpenRouter / ...) |
-| `LLM_BASE_URL` | provider base URL (default: Gemini OpenAI-compatible endpoint) |
-| `LLM_MODEL` | model name (e.g. `gemini-3.5-flash`, or a Groq model) |
-| `FI_API_KEY` / `FI_SECRET_KEY` | Future AGI keys for tracing (bonus points) |
-| `FI_PROJECT_NAME` | project name shown on the Future AGI dashboard |
+| `LLM_PROVIDER` | `gemini` (default) or `groq` |
+| `LLM_API_KEY` | key for the OpenAI-compatible provider |
+| `LLM_BASE_URL` | provider base URL (default: Gemini's OpenAI-compatible endpoint) |
+| `LLM_MODEL` | model name (e.g. `gemini-3.5-flash`) |
+| `GROQ_API_KEY` / `GROQ_MODEL` | used when `LLM_PROVIDER=groq` |
+| `FI_API_KEY` / `FI_SECRET_KEY` | Future AGI keys for tracing |
+| `FI_PROJECT_NAME` | project name on the Future AGI dashboard |
 
 Keys live in `.env` only - it is gitignored.
 
-## Future AGI integration (bonus)
+## Future AGI integration
 
-- **Tracing (traceAI):** `src/agent/tracing.py` registers `fi-instrumentation-otel` and instruments OpenAI-compatible calls with `traceai-openai` when `FI_API_KEY` is set. Every LLM call and tool call becomes an OpenTelemetry trace in the Future AGI platform.
-- **Evals (ai-evaluation):** `evals/run_evals.py` scores each reply with Future AGI's `faithfulness` eval when `ai-evaluation` is installed, and writes the scores into the report.
+- **Tracing (traceAI):** `src/agent/tracing.py` registers `fi-instrumentation-otel` and instruments OpenAI-compatible calls with `traceai-openai` when `FI_API_KEY` is set - every LLM and tool call becomes an OpenTelemetry trace.
+- **Evals (ai-evaluation):** `evals/run_evals.py` scores replies with the `faithfulness` eval when `ai-evaluation` is installed.
 
 ```bash
 pip install ai-evaluation fi-instrumentation-otel traceai-openai
@@ -150,9 +171,9 @@ guardpay/
 │  ├─ agent/             planner, tools, policy_engine, guards, verifier, tracing, config
 │  ├─ server/            FastAPI app
 │  └─ frontend/          chat UI (vanilla HTML/CSS/JS)
-├─ evals/                scenarios.jsonl, run_evals.py, results/
+├─ evals/                scenarios.jsonl, run_evals.py, compare.py, results/
 ├─ tests/                unit tests for the money gate, guards and verifier
-└─ docs/demo-script.md   2:30 demo storyboard
+└─ docs/                 workflow image, demo script, submission notes
 ```
 
 ## Stack
@@ -163,9 +184,9 @@ Python 3.11 · FastAPI · vanilla JS UI · any OpenAI-compatible LLM · Future A
 
 - [x] Deterministic policy engine + money gate
 - [x] Input guards (injection, PII) and output verifier
-- [x] 25-scenario adversarial suite + report generator
+- [x] 25-scenario adversarial suite + before/after comparison
 - [x] Chat UI with live guard/policy/ledger panels
-- [x] LLM-mode baseline (v1) vs guarded (v2) before/after metrics
+- [x] LLM-mode baseline (v1) vs guarded (v2) metrics
 - [ ] Future AGI trace + eval screenshots in the demo video
 - [ ] Approval queue UI for manager sign-off
 
