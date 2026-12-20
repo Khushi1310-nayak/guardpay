@@ -15,10 +15,19 @@ function esc(text) {
   return div.innerHTML;
 }
 
+// Minimal, safe markdown: escape first, then allow bold / inline code / line breaks.
+function fmt(text) {
+  return esc(text)
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/\n/g, "<br>");
+}
+
 function addMsg(kind, text) {
   const el = document.createElement("div");
   el.className = "msg msg-" + kind;
-  el.textContent = text;
+  if (kind === "bot") el.innerHTML = fmt(text);
+  else el.textContent = text;
   chatEl.appendChild(el);
   chatEl.scrollTop = chatEl.scrollHeight;
   return el;
@@ -117,7 +126,7 @@ async function send(text) {
       body: JSON.stringify({ session_id: sessionId, message: text }),
     });
     const data = await res.json();
-    typing.textContent = data.reply;
+    typing.innerHTML = fmt(data.reply);
     toolsBody.dataset.clean = "";
     for (const event of data.events) {
       if (event.type === "input_guard") renderGuard(event);
