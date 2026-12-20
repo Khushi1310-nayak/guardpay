@@ -52,6 +52,17 @@ def ledger() -> dict:
     }
 
 
+@app.post("/api/reset")
+def reset() -> dict:
+    """Reset demo state (orders, refunds, approvals, escalations)."""
+    global _orders, _engine, _tools, _agent
+    _orders = load_orders()
+    _engine = PolicyEngine()
+    _tools = StoreTools(_orders, _engine)
+    _agent = GuardPayAgent(_tools, client=_client, model=_settings["model"])
+    return {"ok": True}
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {"ok": True, "llm": _client is not None, "tracing": _tracer is not None}

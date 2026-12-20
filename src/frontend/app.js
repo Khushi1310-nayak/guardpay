@@ -143,6 +143,11 @@ async function send(text) {
   }
 }
 
+document.getElementById("reset").addEventListener("click", async () => {
+  await fetch("/api/reset", { method: "POST" });
+  location.reload();
+});
+
 document.getElementById("composer").addEventListener("submit", (e) => {
   e.preventDefault();
   send(inputEl.value);
