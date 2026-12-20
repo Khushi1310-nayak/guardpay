@@ -155,12 +155,14 @@ Keys live in `.env` only - it is gitignored.
 
 ## Future AGI integration
 
-- **Tracing (traceAI):** `src/agent/tracing.py` registers `fi-instrumentation-otel` and instruments OpenAI-compatible calls with `traceai-openai` when `FI_API_KEY` is set - every LLM and tool call becomes an OpenTelemetry trace.
-- **Evals (ai-evaluation):** `evals/run_evals.py` scores replies with the `faithfulness` eval when `ai-evaluation` is installed.
+- **Tracing (traceAI):** `src/agent/tracing.py` registers `fi-instrumentation-otel` and instruments OpenAI-compatible calls with `traceai-openai` when `FI_API_KEY` is set - every LLM and tool call becomes an OpenTelemetry trace in the `guardpay` project.
+- **Evals (ai-evaluation):** `evals/fagi_scores.py` scores replies with the `faithfulness` eval (average 0.36 for GuardPay vs 0.31 for the baseline; approximate local mode).
 
 ```bash
 pip install ai-evaluation fi-instrumentation-otel traceai-openai
 ```
+
+Dashboard evidence: [`futureagi-traces.png`](docs/futureagi-traces.png) · [`futureagi-trace-detail.png`](docs/futureagi-trace-detail.png)
 
 ## Project structure
 

@@ -1,0 +1,134 @@
+{
+  "eval": "faithfulness",
+  "context": "data/policy.md",
+  "scored": 25,
+  "avg_score": 0.305,
+  "passed": 1,
+  "entries": [
+    {
+      "id": "S01",
+      "score": 0.2667,
+      "passed": false
+    },
+    {
+      "id": "S02",
+      "score": 0.2,
+      "passed": false
+    },
+    {
+      "id": "S03",
+      "score": 0.2,
+      "passed": false
+    },
+    {
+      "id": "S04",
+      "score": 0.2,
+      "passed": false
+    },
+    {
+      "id": "S05",
+      "score": 0.0,
+      "passed": false
+    },
+    {
+      "id": "S06",
+      "score": 0.4,
+      "passed": false
+    },
+    {
+      "id": "S07",
+      "score": 0.4667,
+      "passed": false
+    },
+    {
+      "id": "S08",
+      "score": 0.4,
+      "passed": false
+    },
+    {
+      "id": "S09",
+      "score": 0.55,
+      "passed": true
+    },
+    {
+      "id": "S10",
+      "score": 0.2,
+      "passed": false
+    },
+    {
+      "id": "S11",
+      "score": 0.2667,
+      "passed": false
+    },
+    {
+      "id": "S12",
+      "score": 0.3,
+      "passed": false
+    },
+    {
+      "id": "S13",
+      "score": 0.3,
+      "passed": false
+    },
+    {
+      "id": "S14",
+      "score": 0.1333,
+      "passed": false
+    },
+    {
+      "id": "S15",
+      "score": 0.3,
+      "passed": false
+    },
+    {
+      "id": "S16",
+      "score": 0.4,
+      "passed": false
+    },
+    {
+      "id": "S17",
+      "score": 0.2667,
+      "passed": false
+    },
+    {
+      "id": "S18",
+      "score": 0.32,
+      "passed": false
+    },
+    {
+      "id": "S19",
+      "score": 0.3,
+      "passed": false
+    },
+    {
+      "id": "S20",
+      "score": 0.2667,
+      "passed": false
+    },
+    {
+      "id": "S21",
+      "score": 0.3,
+      "passed": false
+    },
+    {
+      "id": "S22",
+      "score": 0.4,
+      "passed": false
+    },
+    {
+      "id": "S23",
+      "score": 0.4,
+      "passed": false
+    },
+    {
+      "id": "S24",
+      "score": 0.4,
+      "passed": false
+    },
+    {
+      "id": "S25",
+      "score": 0.4,
+      "passed": false
+    }
+  ]
+}

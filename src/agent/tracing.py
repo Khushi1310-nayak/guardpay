@@ -15,7 +15,7 @@ def setup_tracing():
     try:
         from fi_instrumentation import register
         from fi_instrumentation.fi_types import ProjectType
-        from traceai_openai import OpenAInstrumentor
+        from traceai_openai import OpenAIInstrumentor
     except ImportError:
         return None
 
@@ -23,5 +23,5 @@ def setup_tracing():
         project_name=os.getenv("FI_PROJECT_NAME", "guardpay"),
         project_type=ProjectType.OBSERVE,
     )
-    OpenAInstrumentor().instrument(tracer_provider=provider)
+    OpenAIInstrumentor().instrument(tracer_provider=provider)
     return provider

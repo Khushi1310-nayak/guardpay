@@ -14,6 +14,10 @@ See `docs/demo-script.md`.
 
 ## Future AGI usage
 
-- Tracing: `src/agent/tracing.py` (traceAI via `fi-instrumentation-otel` + `traceai-openai`).
-- Evals: `evals/run_evals.py` scores replies with `ai-evaluation`'s faithfulness eval when installed.
-- Screenshots: to be captured from the Future AGI dashboard once early access is granted.
+- **Tracing (traceAI):** `src/agent/tracing.py` registers `fi-instrumentation-otel` and instruments OpenAI-compatible calls with `traceai-openai`. Every LLM and tool call of a run appears in the `guardpay` project on the Future AGI dashboard.
+  - Screenshots: `docs/futureagi-traces.png` (trace list), `docs/futureagi-trace-detail.png` (one trace: model, latency, token counts, agent graph).
+- **Evals (ai-evaluation):** `evals/fagi_scores.py` scores each reply with the `faithfulness` eval.
+  - GuardPay replies: `evals/results/results-llm-fagi-scores.json` - average **0.36**
+  - v1 baseline replies: `evals/results/results-baseline-fagi-scores.json` - average **0.31**
+  - These run in local word-overlap mode (the NLI model is not installed), so they are approximate; our own rubric in `evals/results/comparison.md` is the precise measure.
+- **One thing we fixed because an eval showed it wrong:** the suite failed S01/S06/S10 because the agent asked clarifying questions before checking the policy. We tightened the prompt to always call `check_policy` first - those scenarios now pass in both runs (25/25).
