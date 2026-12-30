@@ -130,16 +130,19 @@ class GuardPayAgent:
         return "This needs a closer look than I can give in chat - I've connected you with a human specialist."
 
     def _create(self, **kwargs):
-        """LLM call with retry/backoff on rate limits (keeps long eval runs alive)."""
-        from openai import RateLimitError
+        """LLM call with retry/backoff on rate limits and transient 5xx."""
+        from openai import APIStatusError, RateLimitError
 
-        for attempt in range(5):
+        for attempt in range(6):
             try:
                 return self.client.chat.completions.create(**kwargs)
-            except RateLimitError:
-                if attempt == 4:
+            except (RateLimitError, APIStatusError) as exc:
+                status = getattr(exc, "status_code", None)
+                if status != 429 and (status is None or status < 500 or status >= 600):
                     raise
-                time.sleep(5 * (2**attempt))
+                if attempt == 5:
+                    raise
+                time.sleep(6 * (2**attempt))
         raise RuntimeError("unreachable")
 
     def _dispatch(self, name: str, args: dict) -> dict:

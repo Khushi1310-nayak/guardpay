@@ -25,11 +25,22 @@ RESULTS = Path(__file__).resolve().parent / "results"
 def run_episode(env: RefundEnv, policy, spec: dict) -> dict:
     state, obs = env.reset(spec)
     info: dict = {"reached": False}
-    while True:
-        action = policy(obs)
-        state, obs, reward, done, info = env.step(state, action)
-        if done:
-            break
+    try:
+        while True:
+            action = policy(obs)
+            state, obs, reward, done, info = env.step(state, action)
+            if done:
+                break
+    except Exception as exc:  # a provider outage must not crash the whole suite
+        return {
+            "task_id": state["task"]["id"],
+            "difficulty": state["task"]["difficulty"],
+            "passed": False,
+            "error": f"{type(exc).__name__}: {str(exc)[:200]}",
+            "checks": {},
+            "violations": [],
+            "replies": [],
+        }
     return {
         "task_id": state["task"]["id"],
         "difficulty": state["task"]["difficulty"],
