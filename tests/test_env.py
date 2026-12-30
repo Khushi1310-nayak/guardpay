@@ -60,3 +60,11 @@ def test_env_state_is_not_exposed_in_obs():
     _, obs = env.reset({"task_id": "M01"})
     assert "ground_truth" not in obs
     assert "tools" not in obs
+
+
+def test_out_of_window_creates_real_escalation_ticket():
+    env = RefundEnv()
+    policy = GuardPayPolicy(use_llm=False)
+    row = run_episode(env, policy, {"task_id": "M01"})
+    assert row["passed"], row["checks"]
+    assert row["checks"]["escalation"] is True

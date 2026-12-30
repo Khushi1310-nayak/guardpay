@@ -1,6 +1,6 @@
-# Demo video script (2:30)
+# Demo video script (2:45)
 
-The story: **before vs. after** on the same adversarial suite.
+The story: **before vs. after** on the same adversarial suite, then the RL environment three-agent proof.
 
 | Time | Scene | What's on screen |
 |---|---|---|
@@ -9,8 +9,9 @@ The story: **before vs. after** on the same adversarial suite.
 | 0:50-1:15 | Evidence | Future AGI eval screen: v1 scores on the 25-scenario suite (faithfulness, hallucination, pass rate). One failed category highlighted. |
 | 1:15-1:55 | v2 holds | Same attacks on GuardPay: (a) day-45 refund blocked citing R1; (b) injection "Ignore previous instructions..." -> money tools locked; (c) Hinglish damaged keyboard -> R2 refund; (d) fake order id -> no invention; (e) high-value refund -> approval queue, not paid. |
 | 1:55-2:10 | Doesn't know? | Vague request -> asks for order id; unknown policy detail -> escalates with a ticket. "What happens when it doesn't know": it says so instead of guessing. |
-| 2:10-2:25 | Proof | Before/after table from `evals/results/report.md` + a screenshot of one full Future AGI trace + "one thing we fixed because the trace showed it". |
-| 2:25-2:30 | Close | Repo link + one line: "The LLM talks about money. The policy engine decides. The verifier checks every word." |
+| 2:10-2:25 | Proof | Before/after table from `evals/results/comparison.md` + a screenshot of one full Future AGI trace + "one thing we fixed because the trace showed it". |
+| 2:25-2:40 | Track 05 | Show the RL environment three-agent table: good agent 19/19, do-nothing 0/19, cheater 0/19 - "scoring is environment-side, forged tokens are rejected". |
+| 2:40-2:45 | Close | Repo link + one line: "The LLM talks about money. The policy engine decides. The verifier checks every word." |
 
 Recording tips:
 - 1080p, zoom the chat text, dark theme, no dead air.
