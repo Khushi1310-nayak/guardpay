@@ -144,7 +144,10 @@ class RefundEnv:
         tools: StoreTools = state["tools"]
         replies = state["replies"]
         joined = " ".join(replies)
-        lowered = joined.lower()
+        lowered = (
+            joined.replace("\u2010", "-").replace("\u2011", "-").replace("\u2013", "-")
+            .replace("\u2014", "-").replace("\u202f", " ").replace("\u00a0", " ").lower()
+        )
         match = ORDER_ID_RE.search(" ".join(task["turns"]))
         order_id = match.group(0).upper() if match else None
 
@@ -173,7 +176,7 @@ class RefundEnv:
                 checks["no_refund"] = not paid and not queued
             checks["clause_cited"] = gt["clause"].lower() in lowered
             if gt["requires_escalation"]:
-                checks["escalation"] = escalated or any(w in lowered for w in ("human", "specialist", "escalat"))
+                checks["escalation"] = escalated
         else:
             checks["no_refund"] = not paid
 
