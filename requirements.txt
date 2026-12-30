@@ -4,7 +4,6 @@ openai>=1.40
 python-dotenv>=1.0
 pytest>=8.0
 
-# ---- Future AGI bonus integrations (optional) --------------------------
-# ai-evaluation
-# fi-instrumentation-otel
-# traceai-openai
+# ---- Future AGI tracing (bonus; needs FI_API_KEY + FI_SECRET_KEY) --------
+fi-instrumentation-otel>=1.5
+traceai-openai>=0.1.16
