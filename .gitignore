@@ -15,5 +15,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# eval venv
+# eval venvs
 .venv-evals/
+.venv-alk/

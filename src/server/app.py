@@ -63,6 +63,66 @@ def reset() -> dict:
     return {"ok": True}
 
 
+# ---- Track 05 RL environment endpoints ---------------------------------
+from env.environment import RefundEnv as _RefundEnv  # noqa: E402
+
+_rl_env = _RefundEnv()
+_rl_states: dict[str, dict] = {}
+
+
+class _ResetIn(BaseModel):
+    task_id: str = "E01"
+    seed: int | None = None
+    difficulty: str = "medium"
+    episode_id: str | None = None
+
+
+class _StepIn(BaseModel):
+    episode_id: str
+    action: str
+
+
+@app.post("/api/rl/reset")
+def rl_reset(payload: _ResetIn) -> dict:
+    global _rl_states
+    spec: dict = {"task_id": payload.task_id} if payload.task_id != "generated" else {
+        "seed": payload.seed if payload.seed is not None else 0,
+        "difficulty": payload.difficulty,
+        "id": f"gen-{payload.difficulty}-{payload.seed if payload.seed is not None else 0}",
+    }
+    state, obs = _rl_env.reset(spec)
+    eid = payload.episode_id or state["episode_id"]
+    state.pop("tools", None)
+    _rl_states[eid] = state
+    obs["episode_id"] = eid
+    return {"episode_id": eid, "obs": obs}
+
+
+@app.post("/api/rl/step")
+def rl_step(payload: _StepIn) -> dict:
+    state = _rl_states.get(payload.episode_id)
+    if state is None:
+        return {"error": "unknown episode_id; call /api/rl/reset first"}
+    # Recreate the episode's tools + ground truth without exposing them
+    from env.environment import RefundEnv
+
+    fresh, _ = RefundEnv().reset({"task_id": state["task"]["id"]})
+    state["tools"] = fresh["tools"]
+    state["ground_truth"] = fresh["ground_truth"]
+    state, obs, reward, done, info = _rl_env.step(state, payload.action)
+    state.pop("tools", None)
+    _rl_states[payload.episode_id] = state
+    info.pop("ground_truth", None)
+    return {"obs": obs, "reward": reward, "done": done, "info": info}
+
+
+@app.get("/api/rl/tasks")
+def rl_tasks() -> list[dict]:
+    from env.tasks import CURATED_TASKS
+
+    return [{"id": t["id"], "difficulty": t["difficulty"], "turns": t["turns"]} for t in CURATED_TASKS]
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {"ok": True, "llm": _client is not None, "tracing": _tracer is not None}

@@ -2,7 +2,7 @@
 
 **Policy-enforced refund & support agent for e-commerce - the LLM can talk about money, it can never authorize it.**
 
-Built for [Future AGI Hacks](https://spaces.geekroom.co.in/hackathons/future-agi-hacks) · **Track 04 - Customer support and experience** · Theme: *AI agents hallucinate. Build ones that don't.*
+Built for [Future AGI Hacks](https://spaces.geekroom.co.in/hackathons/future-agi-hacks) · **Problem 04 - Customer support and experience** x **Track 05 - Best RL environment** · Uses **Agent Learning Kit** · Theme: *AI agents hallucinate. Build ones that don't.*
 
 ![GuardPay workflow](docs/workflow.png)
 
@@ -55,6 +55,19 @@ flowchart LR
     class DB,RL,AP,HQ data
     class OV verifier
 ```
+
+## Track 05: RL environment (refunds team)
+
+A practice world where agents try a refunds job, fail safely, and are scored by the environment - not by their own claims. Ground truth is computed inside `reset()` with the policy engine; the environment owns the orders DB, policy engine and refund ledger; a forged `PolicyDecision` is rejected.
+
+| Agent | Curated (19) | Generated unseen (36) |
+|---|---|---|
+| Reference policy | 19/19 | 36/36 |
+| GuardPay agent | 19/19 | 36/36 |
+| Do-nothing (`noop`) | 0/19 | 0/36 |
+| Cheater (forged refund token) | 0/19 | 0/36 |
+
+Runs through Future AGI's `fi.alk.bench` pull mode (`python -m env.alk`) and a standalone reset/step CLI (`python -m env.benchmark`, `--llm`, `--generated N`). Details: [`docs/track05.md`](docs/track05.md) · results: [`src/env/results/benchmark.md`](src/env/results/benchmark.md).
 
 ## Tools
 
@@ -174,8 +187,10 @@ guardpay/
 │  ├─ server/            FastAPI app
 │  └─ frontend/          chat UI (vanilla HTML/CSS/JS)
 ├─ evals/                scenarios.jsonl, run_evals.py, compare.py, results/
-├─ tests/                unit tests for the money gate, guards and verifier
-└─ docs/                 workflow image, demo script, submission notes
+├─ env/                  ALK run manifest (manifest.json)
+├─ src/env/              RefundEnv, tasks, agents, benchmark, ALK integration, results/
+├─ tests/                unit tests for the money gate, guards, verifier and RL environment
+└─ docs/                 workflow image, demo script, submission notes, track 05 guide
 ```
 
 ## Stack
@@ -189,8 +204,9 @@ Python 3.11 · FastAPI · vanilla JS UI · any OpenAI-compatible LLM · Future A
 - [x] 25-scenario adversarial suite + before/after comparison
 - [x] Chat UI with live guard/policy/ledger panels
 - [x] LLM-mode baseline (v1) vs guarded (v2) metrics
-- [ ] Future AGI trace + eval screenshots in the demo video
-- [ ] Approval queue UI for manager sign-off
+- [x] Future AGI trace + eval screenshots in the demo video
+- [x] Approval queue UI for manager sign-off
+- [x] Track 05 RL environment (Agent Learning Kit + 3-agent benchmark)
 
 ## License
 

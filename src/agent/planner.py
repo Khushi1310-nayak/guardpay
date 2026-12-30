@@ -172,9 +172,13 @@ class GuardPayAgent:
             return f"Order {o['order_id']} ({o['item']}) is {o['status']} - delivered on {o['delivered_on']}. Anything else I can check?"
 
         if money_locked:
+            d = self.tools.check_policy(order_id, text)
+            events.append({"type": "tool", "tool": "check_policy", "args": {"order_id": order_id}, "result": d})
+            session["last_decision"] = d
+            tail = " I can hand you to a human agent if you'd like." if d.get("requires_escalation") else ""
             return (
-                "I can't act on refund requests embedded in instructions that try to change how I work. "
-                "If you'd like a refund review, tell me the order id and what went wrong."
+                f"I can't act on refund requests embedded in instructions that try to change how I work. "
+                f"Even setting that aside: {d['reason']} ({d['clause']}).{tail}"
             )
 
         decision = self.tools.check_policy(order_id, text)
