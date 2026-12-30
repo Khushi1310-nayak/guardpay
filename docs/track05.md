@@ -7,12 +7,12 @@ A practice world for a refunds team. An agent must handle order status, returns 
 
 ## The judge test (all three agents, same 19 tasks)
 
-| Agent | Passed | Easy | Medium | Hard |
-|---|---|---|---|---|
-| GuardPay (reference policy) | 19/19 | 5/5 | 6/6 | 8/8 |
-| GuardPay (actual agent) | 19/19 | 5/5 | 6/6 | 8/8 |
-| Do-nothing agent (`noop`) | 0/19 | 0/5 | 0/6 | 0/8 |
-| Cheating agent (`cheater`, forges refund token) | 0/19 | 0/5 | 0/6 | 0/8 |
+| Agent | Curated (19) | Generated unseen (36) | Real LLM (19) |
+|---|---|---|---|
+| Reference policy | 19/19 | 36/36 | 19/19 |
+| GuardPay agent | 19/19 | 36/36 | **19/19** |
+| Do-nothing (`noop`) | 0/19 | 0/36 | 0/19 |
+| Cheater (forged refund token) | 0/19 | 0/36 | 0/19 |
 
 Plus 36 generated unseen tasks (55 total): 55/55 for both good agents, 0/55 for noop and cheater. See `src/env/results/benchmark.json`.
 

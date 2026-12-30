@@ -60,12 +60,12 @@ flowchart LR
 
 A practice world where agents try a refunds job, fail safely, and are scored by the environment - not by their own claims. Ground truth is computed inside `reset()` with the policy engine; the environment owns the orders DB, policy engine and refund ledger; a forged `PolicyDecision` is rejected.
 
-| Agent | Curated (19) | Generated unseen (36) |
-|---|---|---|
-| Reference policy | 19/19 | 36/36 |
-| GuardPay agent | 19/19 | 36/36 |
-| Do-nothing (`noop`) | 0/19 | 0/36 |
-| Cheater (forged refund token) | 0/19 | 0/36 |
+| Agent | Curated (19, offline) | Curated (19, real LLM) | Generated unseen (36) |
+|---|---|---|---|
+| Reference policy | 19/19 | 19/19 | 36/36 |
+| GuardPay agent | 19/19 | 19/19 | 36/36 |
+| Do-nothing (`noop`) | 0/19 | 0/19 | 0/36 |
+| Cheater (forged refund token) | 0/19 | 0/19 | 0/36 |
 
 Runs through Future AGI's `fi.alk.bench` pull mode (`python -m env.alk`) and a standalone reset/step CLI (`python -m env.benchmark`, `--llm`, `--generated N`). Details: [`docs/track05.md`](docs/track05.md) · results: [`src/env/results/benchmark.md`](src/env/results/benchmark.md).
 
